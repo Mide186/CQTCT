@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi Các Quá Trình Chế Tạo — Ngân Hàng 2.400+ Câu & Đề Thi Thử 70 Phút</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#dashboard" class="brand" data-nav="dashboard">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">CQTCT Exam Hub</span>
+          <span class="brand-sub">Các Quá Trình Chế Tạo</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <button class="nav-btn active" data-nav="dashboard">
+          <span class="nav-ico">⊞</span><span>Tổng quan</span>
+        </button>
+        <button class="nav-btn" data-nav="bank">
+          <span class="nav-ico">🗂</span><span>Ngân hàng câu hỏi</span>
+        </button>
+        <button class="nav-btn" data-nav="study">
+          <span class="nav-ico">📖</span><span>Ôn kiến thức</span>
+        </button>
+        <button class="nav-btn nav-btn-accent" data-nav="exam">
+          <span class="nav-ico">⏱</span><span>Thi thử 70 phút</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggle" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng / Tối">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="container" id="appRoot">
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view active">
+      <div class="hero-card">
+        <div class="hero-left">
+          <div class="hero-badge">ME2071 / ME3009 • Giáo trình ĐH Bách Khoa TP.HCM</div>
+          <h1>Hệ Thống Ôn Thi Môn<br /><span class="gradient-text">Các Quá Trình Chế Tạo</span></h1>
+          <p class="hero-desc">
+            Tổng hợp toàn bộ câu hỏi từ đề thi cuối kỳ, trắc nghiệm của Thầy, Quiz BK-LMS, ngân hàng QTCT và 154 chuyên đề Sanfoundry — được kiểm chứng đáp án, khử trùng lặp và phân loại chi tiết theo 9 chương giáo trình.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" id="heroStartExam">
+              ⏱ Tạo đề thi thử 70 phút
+            </button>
+            <button class="btn btn-secondary btn-lg" data-nav="study">
+              📖 Ôn kiến thức 9 chương
+            </button>
+            <button class="btn btn-ghost btn-lg" data-nav="bank">
+              🗂 Mở ngân hàng câu hỏi
+            </button>
+          </div>
+        </div>
+        <div class="hero-stats" id="heroStats">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- User Progress Strip -->
+      <div class="progress-strip" id="progressStrip"></div>
+
+      <!-- 9 Chapters Syllabus Grid -->
+      <div class="section-header">
+        <div>
+          <h2>Lộ trình 9 Chương theo Giáo trình</h2>
+          <p class="section-sub">Chọn chương để ôn lý thuyết cô đọng hoặc luyện tập bộ câu hỏi trắc nghiệm đã phân loại</p>
+        </div>
+      </div>
+      <div class="chapters-grid" id="dashboardChapters"></div>
+
+      <!-- Sources Breakdown & Exam History -->
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3>Nguồn dữ liệu đã tổng hợp</h3>
+            <span class="pill" id="sourceTotalBadge"></span>
+          </div>
+          <div class="source-list" id="sourceBreakdown"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Lịch sử thi thử gần đây</h3>
+            <button class="btn btn-xs btn-ghost" id="clearHistoryBtn">Xóa lịch sử</button>
+          </div>
+          <div id="dashboardHistory"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUESTION BANK ==================== -->
+    <section id="view-bank" class="view">
+      <div class="page-head">
+        <div>
+          <h2>Ngân hàng câu hỏi tổng hợp</h2>
+          <p class="section-sub">Phân loại theo 9 chương giáo trình — hỗ trợ luyện tập trực tiếp, tra cứu nhanh và ôn câu hay sai</p>
+        </div>
+        <div class="head-controls">
+          <label class="toggle-chip" title="Bật để hiển thị sẵn đáp án đúng và giải thích trên mọi câu hỏi">
+            <input type="checkbox" id="bankRevealAll" />
+            <span>Hiện đáp án &amp; giải thích</span>
+          </label>
+          <button class="btn btn-secondary btn-sm" id="bankResetProgress" title="Đặt lại trạng thái đúng/sai của bộ lọc hiện tại">
+            ↺ Làm mới lượt luyện
+          </button>
+        </div>
+      </div>
+
+      <!-- Chapter Filter Tabs -->
+      <div class="chapter-pills" id="bankChapterTabs"></div>
+
+      <!-- Filter Toolbar -->
+      <div class="toolbar-card">
+        <div class="search-box">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="bankSearch" placeholder="Tìm kiếm câu hỏi, thuật ngữ (vd: đậu ngót, Taylor, EDM, phay thuận, độ hở...)" />
+          <button class="search-clear" id="bankSearchClear" title="Xóa tìm kiếm">×</button>
+        </div>
+        <select id="bankSourceFilter" class="select-input" aria-label="Lọc theo nguồn">
+          <option value="all">Tất cả nguồn tài liệu</option>
+        </select>
+        <select id="bankStatusFilter" class="select-input" aria-label="Lọc theo trạng thái">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="unanswered">Chưa làm</option>
+          <option value="wrong">Đã làm sai</option>
+          <option value="correct">Đã làm đúng</option>
+          <option value="bookmarked">Đã đánh dấu ⭐</option>
+          <option value="hasimage">Câu hỏi có hình vẽ 🖼️</option>
+          <option value="sample">Thuộc đề thi mẫu</option>
+        </select>
+      </div>
+
+      <div class="bank-meta-bar">
+        <div id="bankCountInfo" class="meta-text"></div>
+        <div class="pagination-inline" id="bankPaginationTop"></div>
+      </div>
+
+      <!-- Question Cards List -->
+      <div class="question-list" id="bankQuestionList"></div>
+
+      <div class="pagination-bar" id="bankPaginationBottom"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: STUDY GUIDE ==================== -->
+    <section id="view-study" class="view">
+      <div class="study-layout">
+        <aside class="study-sidebar">
+          <div class="sidebar-title">Giáo trình CQTCT (9 Chương)</div>
+          <div class="study-nav-list" id="studyNavList"></div>
+        </aside>
+        <article class="study-content" id="studyContent">
+          <!-- Populated dynamically per chapter -->
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: MOCK EXAM (70 MIN) ==================== -->
+    <section id="view-exam" class="view">
+      <!-- Sub-state A: Exam Setup -->
+      <div id="exam-setup">
+        <div class="page-head">
+          <div>
+            <h2>Tạo bài thi thử ngẫu nhiên (70 phút)</h2>
+            <p class="section-sub">Cấu trúc số câu hỏi và phân bổ chương bám sát đề thi cuối kỳ mẫu của ĐH Bách Khoa TP.HCM</p>
+          </div>
+        </div>
+
+        <div class="preset-grid" id="examPresetGrid">
+          <div class="preset-card selected" data-preset="sample65">
+            <div class="preset-badge recommended">Khuyên dùng • Mặc định</div>
+            <h3>Đề thi mẫu HK1 2023–2024</h3>
+            <div class="preset-meta">
+              <span><strong>65</strong> câu ngẫu nhiên</span>
+              <span><strong>70</strong> phút</span>
+            </div>
+            <p>Phân bổ theo ma trận đề thi cuối kỳ Mã đề 8964 (Đúc 28%, Cắt gọt 29%, Biến dạng 20%, Hàn 6%, còn lại chia đều các chương khác).</p>
+          </div>
+
+          <div class="preset-card" data-preset="sample50">
+            <div class="preset-badge">Đề mẫu HK202</div>
+            <h3>Đề thi mẫu HK202</h3>
+            <div class="preset-meta">
+              <span><strong>50</strong> câu ngẫu nhiên</span>
+              <span><strong>70</strong> phút</span>
+            </div>
+            <p>Phân bổ bám sát đề ôn cuối kỳ HK202 (Cắt gọt 52%, Đúc 22%, Biến dạng 12%, Mài 10%, Gia công không truyền thống 4%).</p>
+          </div>
+
+          <div class="preset-card" data-preset="exact50">
+            <div class="preset-badge">Đề gốc 100%</div>
+            <h3>Thi nguyên đề gốc HK202</h3>
+            <div class="preset-meta">
+              <span><strong>50</strong> câu đề thật</span>
+              <span><strong>70</strong> phút</span>
+            </div>
+            <p>Làm chính xác 50 câu hỏi trong đề ôn thi cuối kỳ HK202 đã được chuẩn hóa và hiệu đính đáp án theo chuẩn BK-LMS.</p>
+          </div>
+
+          <div class="preset-card" data-preset="custom">
+            <div class="preset-badge">Tùy biến</div>
+            <h3>Tùy chỉnh chương &amp; số câu</h3>
+            <div class="preset-meta">
+              <span><strong>10–100</strong> câu</span>
+              <span><strong>70</strong> phút</span>
+            </div>
+            <p>Tự chọn các chương muốn ôn, số lượng câu hỏi, thời gian làm bài và nhóm nguồn câu hỏi (hoặc chỉ thi lại câu từng làm sai).</p>
+          </div>
+        </div>
+
+        <!-- Exam Configuration Card -->
+        <div class="card exam-config-card">
+          <div class="config-grid">
+            <div class="config-field">
+              <label for="examCountInput">Số câu hỏi</label>
+              <input type="number" id="examCountInput" min="5" max="150" value="65" class="text-input" />
+            </div>
+            <div class="config-field">
+              <label for="examDurationInput">Thời gian làm bài (phút)</label>
+              <input type="number" id="examDurationInput" min="5" max="180" value="70" class="text-input" />
+            </div>
+            <div class="config-field">
+              <label for="examPoolSelect">Nguồn câu hỏi ưu tiên</label>
+              <select id="examPoolSelect" class="select-input">
+                <option value="priority">Ưu tiên câu trọng tâm (Đề mẫu, Thầy, LMS, Đề ôn)</option>
+                <option value="all">Toàn bộ ngân hàng (2.448 câu gồm cả Sanfoundry)</option>
+                <option value="vietnamese">Chỉ câu hỏi Tiếng Việt (loại trừ LMS Tiếng Anh)</option>
+                <option value="wrong">Chỉ lấy các câu tôi từng làm sai</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="config-checks">
+            <label class="checkbox-label">
+              <input type="checkbox" id="examShuffleOpts" checked />
+              <span>Xáo trộn thứ tự đáp án A/B/C/D</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="examInstantMode" />
+              <span>Chế độ luyện đề (xem đáp án ngay sau khi chọn, không đợi nộp bài)</span>
+            </label>
+          </div>
+
+          <div id="customChaptersWrap" class="custom-chapters hidden">
+            <div class="custom-chapters-head">
+              <strong>Chọn các chương tham gia đề thi:</strong>
+              <div>
+                <button type="button" class="btn btn-xs btn-ghost" id="selectAllChBtn">Chọn tất cả</button>
+                <button type="button" class="btn btn-xs btn-ghost" id="clearAllChBtn">Bỏ chọn</button>
+              </div>
+            </div>
+            <div class="custom-chapters-grid" id="customChaptersGrid"></div>
+          </div>
+
+          <div class="matrix-preview" id="matrixPreview"></div>
+
+          <div class="exam-launch-row">
+            <button class="btn btn-primary btn-lg" id="startExamBtn">
+              🚀 Bắt đầu làm bài thi ngay
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-state B: Active Exam Room -->
+      <div id="exam-room" class="hidden">
+        <div class="exam-sticky-bar">
+          <div class="exam-bar-left">
+            <strong id="examTitleLive">Đề thi thử CQTCT</strong>
+            <span class="pill" id="examProgressPill">0 / 65 câu</span>
+          </div>
+          <div class="exam-bar-center">
+            <div class="timer-box" id="examTimerBox">
+              <span>⏱</span>
+              <span id="examTimerText" class="mono">70:00</span>
+            </div>
+          </div>
+          <div class="exam-bar-right">
+            <button class="btn btn-ghost btn-sm" id="examViewToggle" title="Chuyển giữa xem từng câu và xem toàn bộ đề">
+              ☰ Xem cả đề
+            </button>
+            <button class="btn btn-danger btn-sm" id="submitExamBtn">Nộp bài</button>
+          </div>
+        </div>
+
+        <div class="exam-layout">
+          <div class="exam-main" id="examQuestionArea"></div>
+          <aside class="exam-nav-panel">
+            <div class="nav-panel-head">
+              <strong>Danh sách câu hỏi</strong>
+              <span class="muted" id="examFlagCount">0 gắn cờ</span>
+            </div>
+            <div class="exam-palette" id="examPalette"></div>
+            <div class="palette-legend">
+              <span><i class="dot dot-ans"></i> Đã làm</span>
+              <span><i class="dot dot-flag"></i> Xem lại</span>
+              <span><i class="dot dot-empty"></i> Chưa làm</span>
+            </div>
+            <button class="btn btn-primary btn-block" id="submitExamBtnSide">Nộp bài &amp; Chấm điểm</button>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Sub-state C: Exam Results & Review -->
+      <div id="exam-result" class="hidden">
+        <div class="result-hero" id="resultHero"></div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Phân tích kết quả theo từng Chương</h3>
+            <span class="muted">Nhấn vào chương yếu để mở trang ôn kiến thức ngay</span>
+          </div>
+          <div class="chapter-bars" id="resultChapterBars"></div>
+        </div>
+
+        <div class="review-toolbar">
+          <div class="filter-pills" id="resultFilterPills">
+            <button class="pill-btn active" data-rfilter="all">Tất cả</button>
+            <button class="pill-btn" data-rfilter="wrong">Làm sai</button>
+            <button class="pill-btn" data-rfilter="unanswered">Chưa làm</button>
+            <button class="pill-btn" data-rfilter="correct">Làm đúng</button>
+          </div>
+          <div class="review-actions">
+            <button class="btn btn-secondary btn-sm" id="retryWrongExamBtn">Thi lại các câu sai</button>
+            <button class="btn btn-primary btn-sm" id="newExamBtn">+ Tạo đề mới</button>
+          </div>
+        </div>
+
+        <div class="question-list" id="resultReviewList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal-box">
+      <h3 id="modalTitle">Xác nhận nộp bài</h3>
+      <p id="modalBody"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancel">Tiếp tục làm bài</button>
+        <button class="btn btn-primary" id="modalConfirm">Nộp bài ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div class="lightbox-backdrop hidden" id="imgLightbox" role="dialog" aria-modal="true" aria-label="Phóng to hình minh họa">
+    <button type="button" class="lightbox-close" id="lightboxClose" title="Đóng (Esc)">×</button>
+    <img id="lightboxImg" src="" alt="Hình minh họa phóng to" />
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Web ôn thi môn <strong>Các Quá Trình Chế Tạo</strong> — Tổng hợp dữ liệu từ Giáo trình CQTCT (ĐH Bách Khoa TP.HCM), Trắc nghiệm của Thầy, BK-LMS &amp; Sanfoundry.</p>
+    </div>
+  </footer>
+
+  <!-- Offline-compatible data bundles -->
+  <script src="data/lessons.js"></script>
+  <script src="data/questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" width="640" height="230">
+  <rect width="640" height="230" fill="#ffffff" rx="10"/>
+  <text x="155" y="24" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">1. Sắp xếp hàng đơn (Single Row)</text>
+  <rect x="25" y="42" width="260" height="84" fill="#e2e8f0" stroke="#475569" stroke-width="2" rx="4"/>
+  <g fill="#3b82f6" fill-opacity="0.25" stroke="#1d4ed8" stroke-width="2">
+    <circle cx="67" cy="84" r="32"/>
+    <circle cx="143" cy="84" r="32"/>
+    <circle cx="219" cy="84" r="32"/>
+  </g>
+  <text x="155" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#dc2626" font-weight="600" text-anchor="middle">Khoảng trống thừa lớn → Tỷ lệ phế liệu cao (~30–35%)</text>
+
+  <line x1="315" y1="18" x2="315" y2="212" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+  <text x="480" y="24" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">2. Sắp xếp hàng kép so le (Double Row Staggered)</text>
+  <rect x="340" y="42" width="275" height="142" fill="#e2e8f0" stroke="#475569" stroke-width="2" rx="4"/>
+  <g fill="#10b981" fill-opacity="0.28" stroke="#059669" stroke-width="2">
+    <circle cx="382" cy="82" r="32"/>
+    <circle cx="456" cy="82" r="32"/>
+    <circle cx="530" cy="82" r="32"/>
+    <circle cx="419" cy="144" r="32"/>
+    <circle cx="493" cy="144" r="32"/>
+    <circle cx="567" cy="144" r="32"/>
+  </g>
+  <text x="480" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#059669" font-weight="600" text-anchor="middle">Các đĩa lọt khe nhau → Giảm mạnh phế liệu (~18–22%)</text>
+</svg>
