@@ -899,8 +899,8 @@
     if (mode === 'wrong') {
       return QUESTIONS.filter(q => store.attempts[q.id] && !store.attempts[q.id].correct);
     }
-    if (mode === 'vietnamese') {
-      return QUESTIONS.filter(q => !q.tags.includes('english'));
+    if (mode === 'core_only') {
+      return QUESTIONS.filter(q => !q.tags.includes('sanfoundry'));
     }
     return QUESTIONS.slice();
   }
