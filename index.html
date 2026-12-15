@@ -33,6 +33,9 @@
         <button class="nav-btn" data-nav="bank">
           <span class="nav-ico">🗂</span><span>Ngân hàng câu hỏi</span>
         </button>
+        <button class="nav-btn" data-nav="bku">
+          <span class="nav-ico">📘</span><span>Bộ BKU_CK15</span>
+        </button>
         <button class="nav-btn" data-nav="study">
           <span class="nav-ico">📖</span><span>Ôn kiến thức</span>
         </button>
@@ -69,6 +72,9 @@
             </button>
             <button class="btn btn-ghost btn-lg" data-nav="bank">
               🗂 Mở ngân hàng câu hỏi
+            </button>
+            <button class="btn btn-ghost btn-lg" data-nav="bku">
+              📘 Bộ BKU_CK15 (525 câu)
             </button>
           </div>
         </div>
@@ -159,6 +165,66 @@
       <div class="question-list" id="bankQuestionList"></div>
 
       <div class="pagination-bar" id="bankPaginationBottom"></div>
+    </section>
+
+    <!-- ==================== VIEW 2B: BKU_CK15 DEDICATED BANK ==================== -->
+    <section id="view-bku" class="view">
+      <div class="page-head">
+        <div>
+          <h2>Bộ Câu Hỏi BKU_CK15 — Cơ Điện Tử (127 trang)</h2>
+          <p class="section-sub">Trích xuất đầy đủ và riêng biệt từ file <strong>BỘ-CÂU-HỎI-CÁC-QUÁ-TRÌNH-CHẾ-TẠO.pdf</strong> — 525 câu (423 trắc nghiệm + 102 hỏi–đáp nhanh + 14 hình vẽ minh họa)</p>
+        </div>
+        <div class="head-controls">
+          <label class="toggle-chip" title="Bật để hiển thị sẵn đáp án và giải thích trên tất cả câu hỏi">
+            <input type="checkbox" id="bkuRevealAll" />
+            <span>Hiện tất cả đáp án</span>
+          </label>
+          <button class="btn btn-primary btn-sm" id="bkuExamBtn" title="Tạo đề thi thử từ các câu trắc nghiệm trong bộ lọc BKU_CK15 hiện tại">
+            ⏱ Thi thử riêng Bộ BKU_CK15
+          </button>
+          <button class="btn btn-secondary btn-sm" id="bkuResetProgress" title="Đặt lại trạng thái đúng/sai của bộ lọc hiện tại">
+            ↺ Làm mới lượt luyện
+          </button>
+        </div>
+      </div>
+
+      <!-- Mini Progress Strip -->
+      <div class="bku-stats-bar" id="bkuStatsBar"></div>
+
+      <!-- 13-Section Filter Tabs -->
+      <div class="chapter-pills" id="bkuSectionTabs"></div>
+
+      <!-- Filter Toolbar -->
+      <div class="toolbar-card">
+        <div class="search-box">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="bkuSearch" placeholder="Tìm câu hỏi, thuật ngữ trong file BKU_CK15 (vd: đậu ngót, khuôn cát, EDM, phay, máy tiện, dung sai...)" />
+          <button class="search-clear" id="bkuSearchClear" title="Xóa tìm kiếm">×</button>
+        </div>
+        <select id="bkuTypeFilter" class="select-input" aria-label="Lọc theo dạng câu hỏi">
+          <option value="all">Tất cả dạng câu (525)</option>
+          <option value="mcq">Trắc nghiệm chọn đáp án (423)</option>
+          <option value="qa">Hỏi–Đáp nhanh / Flashcard (102)</option>
+        </select>
+        <select id="bkuStatusFilter" class="select-input" aria-label="Lọc theo trạng thái">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="unanswered">Chưa làm</option>
+          <option value="wrong">Làm sai / Cần ôn lại</option>
+          <option value="correct">Làm đúng / Đã thuộc</option>
+          <option value="bookmarked">Đã đánh dấu ⭐</option>
+          <option value="hasimage">Câu hỏi có hình vẽ 🖼️</option>
+        </select>
+      </div>
+
+      <div class="bank-meta-bar">
+        <div id="bkuCountInfo" class="meta-text"></div>
+        <div class="pagination-inline" id="bkuPaginationTop"></div>
+      </div>
+
+      <!-- Question Cards List -->
+      <div class="question-list" id="bkuQuestionList"></div>
+
+      <div class="pagination-bar" id="bkuPaginationBottom"></div>
     </section>
 
     <!-- ==================== VIEW 3: STUDY GUIDE ==================== -->
@@ -376,6 +442,7 @@
   <!-- Offline-compatible data bundles -->
   <script src="data/lessons.js"></script>
   <script src="data/questions.js"></script>
+  <script src="data/bku_ck15.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

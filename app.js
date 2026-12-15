@@ -4,6 +4,24 @@
   const QUESTIONS = window.CQTCT_QUESTIONS || [];
   const LESSONS = window.CQTCT_LESSONS || [];
   const LESSON_MAP = Object.fromEntries(LESSONS.map(l => [l.id, l]));
+  const BKU_SECTIONS = window.BKU_CK15_SECTIONS || [];
+  const BKU_QUESTIONS = window.BKU_CK15_QUESTIONS || [];
+  const BKU_SECTION_MAP = Object.fromEntries(BKU_SECTIONS.map(s => [s.id, s]));
+  const BKU_SECTION_TO_CHAPTER = {
+    p1_casting: 'ch2',
+    p1_glass_plastic: 'ch2',
+    p1_pm_ceramic: 'ch8',
+    p1_deform: 'ch3',
+    p1_machining: 'ch5',
+    p1_heat_surface: 'ch8',
+    p1_welding: 'ch9',
+    p2_cutting: 'ch5',
+    p2_lathe_shaper: 'ch5',
+    p2_milling: 'ch5',
+    p2_grinding_edm: 'ch6',
+    p2_metrology_welding: 'ch9',
+    p2_forming_casting: 'ch3'
+  };
   const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
   // Official proportional matrices from the 2 sample exams in the folder
@@ -45,6 +63,17 @@
       page: 1,
       pageSize: 20,
       multiDraft: {} // qid -> Set of selected indices before confirming
+    },
+    bku: {
+      section: 'all',
+      type: 'all',
+      status: 'all',
+      search: '',
+      revealAll: false,
+      page: 1,
+      pageSize: 20,
+      multiDraft: {}, // qid -> Set of selected indices
+      qaRevealed: {}  // qid -> true (for Flashcard Q&A items)
     },
     study: {
       chapter: 'ch1',
@@ -118,6 +147,7 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (viewName === 'dashboard') renderDashboard();
     if (viewName === 'bank') renderBank();
+    if (viewName === 'bku') renderBku();
     if (viewName === 'study') renderStudy();
     if (viewName === 'exam') renderExamView();
   }
@@ -128,10 +158,10 @@
   function renderDashboard() {
     const chCounts = getChapterCounts();
     const srcCounts = getSourceCounts();
-    const attemptedIds = Object.keys(store.attempts);
+    const attemptedIds = QUESTIONS.filter(q => store.attempts[q.id]).map(q => q.id);
     const correctCount = attemptedIds.filter(id => store.attempts[id].correct).length;
     const wrongCount = attemptedIds.length - correctCount;
-    const bookmarkCount = Object.keys(store.bookmarks).length;
+    const bookmarkCount = QUESTIONS.filter(q => store.bookmarks[q.id]).length;
 
     $('#heroStats').innerHTML = `
       <div class="stat-tile">
@@ -371,7 +401,7 @@
     const pagHtml = buildPaginationHtml(state.bank.page, totalPages);
     $('#bankPaginationTop').innerHTML = pagHtml;
     $('#bankPaginationBottom').innerHTML = pagHtml;
-    $$('.pg-btn[data-page]').forEach(btn => btn.addEventListener('click', () => {
+    $$('#bankPaginationTop .pg-btn[data-page], #bankPaginationBottom .pg-btn[data-page]').forEach(btn => btn.addEventListener('click', () => {
       state.bank.page = Number(btn.dataset.page);
       renderBankListOnly();
       window.scrollTo({ top: 120, behavior: 'smooth' });
@@ -509,7 +539,396 @@
       renderBankListOnly();
     }));
 
-    $$('[data-star]').forEach(btn => btn.addEventListener('click', () => {
+    $$('#bankQuestionList [data-star]').forEach(btn => btn.addEventListener('click', () => {
+      const qid = btn.dataset.star;
+      if (store.bookmarks[qid]) delete store.bookmarks[qid];
+      else store.bookmarks[qid] = true;
+      saveStore();
+      btn.classList.toggle('starred', Boolean(store.bookmarks[qid]));
+      btn.textContent = store.bookmarks[qid] ? '★ Đã lưu' : '☆ Lưu';
+    }));
+  }
+
+  // =========================================================================
+  // VIEW 2B: BKU_CK15 DEDICATED BANK (525 QUESTIONS)
+  // =========================================================================
+  function getBkuSectionCounts() {
+    const cnt = {};
+    BKU_SECTIONS.forEach(s => cnt[s.id] = 0);
+    BKU_QUESTIONS.forEach(q => { cnt[q.section] = (cnt[q.section] || 0) + 1; });
+    return cnt;
+  }
+
+  function initBkuStatic() {
+    const mcqTotal = BKU_QUESTIONS.filter(q => q.type === 'mcq').length;
+    const qaTotal = BKU_QUESTIONS.filter(q => q.type === 'qa').length;
+    const typeSel = $('#bkuTypeFilter');
+    if (typeSel && typeSel.options.length >= 3) {
+      typeSel.options[0].textContent = `Tất cả dạng câu (${BKU_QUESTIONS.length})`;
+      typeSel.options[1].textContent = `Trắc nghiệm chọn đáp án (${mcqTotal})`;
+      typeSel.options[2].textContent = `Hỏi–Đáp nhanh / Flashcard (${qaTotal})`;
+    }
+
+    $('#bkuSearch')?.addEventListener('input', e => {
+      state.bku.search = e.target.value;
+      state.bku.page = 1;
+      renderBkuListOnly();
+    });
+    $('#bkuSearchClear')?.addEventListener('click', () => {
+      $('#bkuSearch').value = '';
+      state.bku.search = '';
+      state.bku.page = 1;
+      renderBkuListOnly();
+    });
+    $('#bkuTypeFilter')?.addEventListener('change', e => {
+      state.bku.type = e.target.value;
+      state.bku.page = 1;
+      renderBkuListOnly();
+    });
+    $('#bkuStatusFilter')?.addEventListener('change', e => {
+      state.bku.status = e.target.value;
+      state.bku.page = 1;
+      renderBkuListOnly();
+    });
+    $('#bkuRevealAll')?.addEventListener('change', e => {
+      state.bku.revealAll = e.target.checked;
+      renderBkuListOnly();
+    });
+    $('#bkuResetProgress')?.addEventListener('click', () => {
+      const filtered = getFilteredBkuQuestions();
+      filtered.forEach(q => {
+        delete store.attempts[q.id];
+        delete state.bku.qaRevealed[q.id];
+        delete state.bku.multiDraft[q.id];
+      });
+      saveStore();
+      renderBkuStatsBar();
+      renderBkuListOnly();
+    });
+    $('#bkuExamBtn')?.addEventListener('click', () => {
+      const pool = getFilteredBkuQuestions().filter(q => q.type === 'mcq');
+      const sourcePool = pool.length ? pool : BKU_QUESTIONS.filter(q => q.type === 'mcq');
+      if (!sourcePool.length) {
+        alert('Không có câu trắc nghiệm nào để tạo đề thi!');
+        return;
+      }
+      const targetCount = Math.min(50, sourcePool.length);
+      const picked = shuffle(sourcePool).slice(0, targetCount).map(q => ({
+        ...q,
+        chapter: BKU_SECTION_TO_CHAPTER[q.section] || 'ch5',
+        source: `BKU_CK15 • ${BKU_SECTION_MAP[q.section]?.short || q.section}`,
+        tags: ['bku_ck15']
+      }));
+      const secObj = state.bku.section !== 'all' ? BKU_SECTION_MAP[state.bku.section] : null;
+      const examTitle = secObj
+        ? `Thi thử BKU_CK15 — ${secObj.short} (${picked.length} câu)`
+        : `Thi thử riêng Bộ BKU_CK15 (${picked.length} câu)`;
+      const durationMin = picked.length >= 45 ? 70 : Math.max(15, Math.ceil(picked.length * 1.4));
+      launchExam({
+        title: examTitle,
+        fixedQuestions: picked,
+        durationMin,
+        shuffleOpts: true,
+        instantMode: false
+      });
+      navigate('exam');
+    });
+  }
+
+  function getFilteredBkuQuestions() {
+    const term = state.bku.search.trim().toLowerCase();
+    return BKU_QUESTIONS.filter(q => {
+      if (state.bku.section !== 'all' && q.section !== state.bku.section) return false;
+      if (state.bku.type !== 'all' && q.type !== state.bku.type) return false;
+      const att = store.attempts[q.id];
+      if (state.bku.status === 'unanswered' && att) return false;
+      if (state.bku.status === 'wrong' && (!att || att.correct)) return false;
+      if (state.bku.status === 'correct' && (!att || !att.correct)) return false;
+      if (state.bku.status === 'bookmarked' && !store.bookmarks[q.id]) return false;
+      if (state.bku.status === 'hasimage' && !(q.images && q.images.length)) return false;
+      if (term) {
+        const ansText = q.type === 'qa' ? String(q.answer || '') : (q.options || []).join(' ');
+        const hay = `${q.id} ${q.subtopic || ''} ${q.q} ${ansText} ${q.explanation || ''} tr.${q.page}`.toLowerCase();
+        if (!hay.includes(term)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderBkuStatsBar() {
+    const total = BKU_QUESTIONS.length;
+    const attempted = BKU_QUESTIONS.filter(q => store.attempts[q.id]);
+    const ok = attempted.filter(q => store.attempts[q.id].correct).length;
+    const wrong = attempted.length - ok;
+    const imgCnt = BKU_QUESTIONS.filter(q => q.images && q.images.length).length;
+    const pct = total ? Math.round((attempted.length / total) * 100) : 0;
+
+    $('#bkuStatsBar').innerHTML = `
+      <div class="bku-stat-pill">
+        <div>
+          <div class="bku-stat-lbl">Tiến độ bộ BKU_CK15</div>
+          <div class="bku-stat-val">${attempted.length} / ${total}</div>
+        </div>
+        <span class="pill">${pct}%</span>
+      </div>
+      <div class="bku-stat-pill">
+        <div>
+          <div class="bku-stat-lbl">Đúng / Đã thuộc</div>
+          <div class="bku-stat-val" style="color:var(--success)">${ok}</div>
+        </div>
+        <span class="pill" style="color:var(--success);border-color:var(--success-border);background:var(--success-soft)">✓</span>
+      </div>
+      <div class="bku-stat-pill">
+        <div>
+          <div class="bku-stat-lbl">Sai / Cần ôn lại</div>
+          <div class="bku-stat-val" style="color:var(--danger)">${wrong}</div>
+        </div>
+        <span class="pill" style="color:var(--danger);border-color:var(--danger-border);background:var(--danger-soft)">✕</span>
+      </div>
+      <div class="bku-stat-pill">
+        <div>
+          <div class="bku-stat-lbl">Câu có hình vẽ gốc</div>
+          <div class="bku-stat-val" style="color:var(--primary)">${imgCnt} câu</div>
+        </div>
+        <button type="button" class="btn btn-xs btn-ghost" id="bkuQuickImgFilter">Lọc hình</button>
+      </div>
+    `;
+    $('#bkuQuickImgFilter')?.addEventListener('click', () => {
+      state.bku.status = state.bku.status === 'hasimage' ? 'all' : 'hasimage';
+      state.bku.page = 1;
+      $('#bkuStatusFilter').value = state.bku.status;
+      renderBkuListOnly();
+    });
+  }
+
+  function renderBku() {
+    renderBkuStatsBar();
+    const secCounts = getBkuSectionCounts();
+    $('#bkuSectionTabs').innerHTML = [
+      `<button class="pill-btn ${state.bku.section === 'all' ? 'active' : ''}" data-bkusec="all">Tất cả <span class="pill-cnt">(${BKU_QUESTIONS.length})</span></button>`,
+      ...BKU_SECTIONS.map(s => `
+        <button class="pill-btn ${state.bku.section === s.id ? 'active' : ''}" data-bkusec="${s.id}" title="${esc(s.title)}">
+          ${esc(s.short)} <span class="pill-cnt">(${secCounts[s.id] || 0})</span>
+        </button>
+      `)
+    ].join('');
+
+    $$('[data-bkusec]').forEach(btn => btn.addEventListener('click', () => {
+      state.bku.section = btn.dataset.bkusec;
+      state.bku.page = 1;
+      renderBku();
+    }));
+
+    $('#bkuTypeFilter').value = state.bku.type;
+    $('#bkuStatusFilter').value = state.bku.status;
+    $('#bkuSearch').value = state.bku.search;
+    $('#bkuRevealAll').checked = state.bku.revealAll;
+    renderBkuListOnly();
+  }
+
+  function renderBkuListOnly() {
+    const filtered = getFilteredBkuQuestions();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / state.bku.pageSize));
+    if (state.bku.page > totalPages) state.bku.page = totalPages;
+    const start = (state.bku.page - 1) * state.bku.pageSize;
+    const slice = filtered.slice(start, start + state.bku.pageSize);
+
+    const mcqCnt = filtered.filter(q => q.type === 'mcq').length;
+    const qaCnt = filtered.length - mcqCnt;
+    $('#bkuCountInfo').innerHTML = `Hiển thị <strong>${slice.length ? start + 1 : 0}–${start + slice.length}</strong> / <strong>${filtered.length}</strong> câu (${mcqCnt} trắc nghiệm • ${qaCnt} hỏi–đáp)`;
+
+    const pagHtml = buildPaginationHtml(state.bku.page, totalPages);
+    $('#bkuPaginationTop').innerHTML = pagHtml;
+    $('#bkuPaginationBottom').innerHTML = pagHtml;
+    $$('#bkuPaginationTop .pg-btn[data-page], #bkuPaginationBottom .pg-btn[data-page]').forEach(btn => btn.addEventListener('click', () => {
+      state.bku.page = Number(btn.dataset.page);
+      renderBkuListOnly();
+      window.scrollTo({ top: 120, behavior: 'smooth' });
+    }));
+
+    if (!slice.length) {
+      $('#bkuQuestionList').innerHTML = `<div class="card"><p class="muted" style="text-align:center;margin:1rem 0">Không tìm thấy câu hỏi nào trong bộ BKU_CK15 khớp với bộ lọc hiện tại.</p></div>`;
+      return;
+    }
+
+    $('#bkuQuestionList').innerHTML = slice.map((q, idx) => renderBkuCard(q, start + idx + 1)).join('');
+    attachBkuCardEvents();
+  }
+
+  function renderBkuCard(q, displayNum) {
+    const sec = BKU_SECTION_MAP[q.section] || { short: q.section, accent: '#1d4ed8' };
+    const attempt = store.attempts[q.id];
+    const starred = Boolean(store.bookmarks[q.id]);
+    const hasImg = Boolean(q.images && q.images.length);
+
+    if (q.type === 'qa') {
+      const revealed = Boolean(state.bku.revealAll || state.bku.qaRevealed[q.id] || attempt);
+      const okActive = attempt && attempt.correct;
+      const revActive = attempt && !attempt.correct;
+      return `
+        <div class="q-card" data-card-qid="${q.id}">
+          <div class="q-head">
+            <div class="q-badges">
+              <span class="q-id">#${displayNum} • ${q.id}</span>
+              <span class="badge-ch" style="background:${sec.accent}">${esc(sec.short)}</span>
+              <span class="badge-qa">⚡ Hỏi–Đáp nhanh</span>
+              ${q.subtopic ? `<span class="badge-src">${esc(q.subtopic)}</span>` : ''}
+              ${q.page ? `<span class="badge-page">Tr. ${q.page}</span>` : ''}
+              ${hasImg ? `<span class="badge-img">🖼️ Có hình</span>` : ''}
+            </div>
+            <div class="q-actions">
+              ${attempt ? `<button type="button" class="btn btn-xs btn-ghost" data-bku-retry="${q.id}">↺ Làm lại</button>` : ''}
+              <button type="button" class="star-btn ${starred ? 'starred' : ''}" data-star="${q.id}" title="Đánh dấu xem lại">
+                ${starred ? '★ Đã lưu' : '☆ Lưu'}
+              </button>
+            </div>
+          </div>
+          <div class="q-text">${esc(q.q)}</div>
+          ${renderQuestionImages(q)}
+          ${!revealed ? `
+            <div class="qa-reveal-box">
+              <span class="muted">Tự nhẩm câu trả lời trước rồi nhấn để lật đáp án Flashcard</span>
+              <button type="button" class="btn btn-primary btn-sm" data-qa-reveal="${q.id}">👁 Xem đáp án</button>
+            </div>
+          ` : `
+            <div class="qa-answer-box">
+              <div class="qa-answer-label">Đáp án chuẩn (File BKU_CK15)</div>
+              <div class="qa-answer-text">${esc(q.answer)}</div>
+              ${q.explanation ? `<div class="muted" style="margin-top:0.4rem">${esc(q.explanation)}</div>` : ''}
+              <div class="qa-self-actions">
+                <span class="muted">Tự đánh giá mức độ nhớ:</span>
+                <div class="qa-self-btns">
+                  <button type="button" class="btn btn-xs btn-qa-ok ${okActive ? 'active' : ''}" data-qa-mark="${q.id}:1">✓ Đã thuộc</button>
+                  <button type="button" class="btn btn-xs btn-qa-review ${revActive ? 'active' : ''}" data-qa-mark="${q.id}:0">✕ Cần ôn lại</button>
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // Standard MCQ card
+    const isMulti = Array.isArray(q.answer) && q.answer.length > 1;
+    const isAnswered = Boolean(attempt);
+    const showSolution = isAnswered || state.bku.revealAll;
+    const multiDraft = state.bku.multiDraft[q.id];
+
+    const optsHtml = (q.options || []).map((opt, idx) => {
+      let cls = 'opt-btn';
+      const isRight = q.answer.includes(idx);
+      const isChosen = isAnswered ? (attempt.selected || []).includes(idx) : (multiDraft && multiDraft.has(idx));
+      if (showSolution) {
+        if (isRight) cls += ' correct';
+        else if (isChosen && !isRight) cls += ' wrong';
+      } else if (isChosen) {
+        cls += ' selected';
+      }
+      return `
+        <button type="button" class="${cls}" data-bku-opt="${q.id}:${idx}" ${isAnswered ? 'disabled' : ''}>
+          <span class="opt-letter">${LETTERS[idx] || idx + 1}</span>
+          <span>${esc(opt)}</span>
+        </button>
+      `;
+    }).join('');
+
+    const ansLetters = q.answer.map(i => LETTERS[i] || (i + 1)).join(', ');
+    const explHtml = showSolution ? `
+      <div class="q-expl">
+        <strong>Đáp án đúng: ${ansLetters}</strong>
+        ${q.explanation ? `<div style="margin-top:0.35rem">${esc(q.explanation)}</div>` : ''}
+      </div>
+    ` : '';
+
+    return `
+      <div class="q-card" data-card-qid="${q.id}">
+        <div class="q-head">
+          <div class="q-badges">
+            <span class="q-id">#${displayNum} • ${q.id}</span>
+            <span class="badge-ch" style="background:${sec.accent}">${esc(sec.short)}</span>
+            ${q.subtopic ? `<span class="badge-src">${esc(q.subtopic)}</span>` : ''}
+            ${q.page ? `<span class="badge-page">Tr. ${q.page}</span>` : ''}
+            ${hasImg ? `<span class="badge-img">🖼️ Có hình</span>` : ''}
+            ${isMulti ? `<span class="badge-multi">Chọn ${q.answer.length} đáp án</span>` : ''}
+          </div>
+          <div class="q-actions">
+            ${isAnswered ? `<button type="button" class="btn btn-xs btn-ghost" data-bku-retry="${q.id}">↺ Làm lại</button>` : ''}
+            <button type="button" class="star-btn ${starred ? 'starred' : ''}" data-star="${q.id}" title="Đánh dấu xem lại">
+              ${starred ? '★ Đã lưu' : '☆ Lưu'}
+            </button>
+          </div>
+        </div>
+        <div class="q-text">${esc(q.q)}</div>
+        ${renderQuestionImages(q)}
+        <div class="options-grid">${optsHtml}</div>
+        ${isMulti && !isAnswered ? `
+          <div class="q-multi-submit">
+            <button type="button" class="btn btn-primary btn-sm" data-bku-confirm="${q.id}">Kiểm tra đáp án</button>
+          </div>
+        ` : ''}
+        ${explHtml}
+      </div>
+    `;
+  }
+
+  function attachBkuCardEvents() {
+    $$('[data-bku-opt]').forEach(btn => btn.addEventListener('click', () => {
+      const [qid, idxStr] = btn.dataset.bkuOpt.split(':');
+      const oidx = Number(idxStr);
+      const q = BKU_QUESTIONS.find(x => x.id === qid);
+      if (!q || store.attempts[qid]) return;
+      if (q.answer.length > 1) {
+        if (!state.bku.multiDraft[qid]) state.bku.multiDraft[qid] = new Set();
+        const set = state.bku.multiDraft[qid];
+        if (set.has(oidx)) set.delete(oidx); else set.add(oidx);
+        renderBkuListOnly();
+      } else {
+        store.attempts[qid] = { selected: [oidx], correct: q.answer.includes(oidx) };
+        saveStore();
+        renderBkuStatsBar();
+        renderBkuListOnly();
+      }
+    }));
+
+    $$('[data-bku-confirm]').forEach(btn => btn.addEventListener('click', () => {
+      const qid = btn.dataset.bkuConfirm;
+      const q = BKU_QUESTIONS.find(x => x.id === qid);
+      const draft = state.bku.multiDraft[qid];
+      if (!q || !draft || !draft.size) return;
+      const sel = [...draft];
+      store.attempts[qid] = { selected: sel, correct: arraysEqual(sel, q.answer) };
+      delete state.bku.multiDraft[qid];
+      saveStore();
+      renderBkuStatsBar();
+      renderBkuListOnly();
+    }));
+
+    $$('[data-qa-reveal]').forEach(btn => btn.addEventListener('click', () => {
+      const qid = btn.dataset.qaReveal;
+      state.bku.qaRevealed[qid] = true;
+      renderBkuListOnly();
+    }));
+
+    $$('[data-qa-mark]').forEach(btn => btn.addEventListener('click', () => {
+      const [qid, okFlag] = btn.dataset.qaMark.split(':');
+      state.bku.qaRevealed[qid] = true;
+      store.attempts[qid] = { selected: ['qa'], correct: okFlag === '1' };
+      saveStore();
+      renderBkuStatsBar();
+      renderBkuListOnly();
+    }));
+
+    $$('[data-bku-retry]').forEach(btn => btn.addEventListener('click', () => {
+      const qid = btn.dataset.bkuRetry;
+      delete store.attempts[qid];
+      delete state.bku.qaRevealed[qid];
+      delete state.bku.multiDraft[qid];
+      saveStore();
+      renderBkuStatsBar();
+      renderBkuListOnly();
+    }));
+
+    $$('#bkuQuestionList [data-star]').forEach(btn => btn.addEventListener('click', () => {
       const qid = btn.dataset.star;
       if (store.bookmarks[qid]) delete store.bookmarks[qid];
       else store.bookmarks[qid] = true;
@@ -825,7 +1244,7 @@
       }
       launchExam({
         title: `Ôn lại ${wrongQs.length} câu làm sai`,
-        fixedQuestions: wrongQs.map(x => QUESTIONS.find(o => o.id === x.id) || x),
+        fixedQuestions: wrongQs.map(x => QUESTIONS.find(o => o.id === x.id) || BKU_QUESTIONS.find(o => o.id === x.id) || x),
         durationMin: Math.max(10, Math.ceil(wrongQs.length * 1.2)),
         shuffleOpts: true,
         instantMode: false
@@ -1171,7 +1590,7 @@
       if (ok) correct++;
       // Sync wrong/correct back into user study progress (mapped to original options if not shuffled, or just record bool)
       if (sel.length > 0) {
-        const orig = QUESTIONS.find(o => o.id === q.id);
+        const orig = QUESTIONS.find(o => o.id === q.id) || BKU_QUESTIONS.find(o => o.id === q.id);
         if (orig) {
           store.attempts[q.id] = { selected: ok ? orig.answer : [0], correct: ok };
         }
@@ -1347,6 +1766,7 @@
     });
 
     initBankStatic();
+    initBkuStatic();
     initExamStatic();
     renderDashboard();
   }
